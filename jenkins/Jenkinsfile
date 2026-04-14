@@ -1,0 +1,64 @@
+pipeline {
+  agent any
+
+  options {
+    timestamps()
+    ansiColor('xterm')
+    disableConcurrentBuilds()
+  }
+
+  tools {
+    jdk 'jdk17'
+    nodejs 'node20'
+  }
+
+  environment {
+    MAVEN_OPTS = '-Dmaven.repo.local=.m2/repository'
+  }
+
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+
+    stage('Backend Test') {
+      steps {
+        dir('backend') {
+          sh 'mvn -B clean test'
+        }
+      }
+      post {
+        always {
+          junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml'
+        }
+      }
+    }
+
+    stage('Frontend Test') {
+      steps {
+        dir('frontend') {
+          sh 'npm ci'
+          sh 'npm run test -- --run'
+          sh 'npm run build'
+        }
+      }
+    }
+
+    stage('Package Summary') {
+      steps {
+        echo 'Jenkins completed build validation for backend and frontend.'
+      }
+    }
+  }
+
+  post {
+    success {
+      echo 'Pipeline completed successfully.'
+    }
+    failure {
+      echo 'Pipeline failed. Review console logs and test reports.'
+    }
+  }
+}

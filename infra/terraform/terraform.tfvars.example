@@ -1,0 +1,5 @@
+aws_region         = "us-east-1"
+project_name       = "ekp"
+environment        = "prod"
+github_repository  = "your-github-org/enterprise-knowledge-portal"
+db_password        = "replace-with-secure-password"

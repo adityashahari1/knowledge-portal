@@ -1,0 +1,9 @@
+git
+workflow-aggregator
+pipeline-stage-view
+blueocean
+junit
+nodejs
+maven-plugin
+ansicolor
+docker-workflow
